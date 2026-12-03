@@ -4,22 +4,31 @@
 
 #include <Servo.h>
 
+Servo myservoBed;
 Servo myservoUltron; 
 Servo myservoCar;
 Servo myservoSokovia;
 Servo myservoFire;
 
-const int BedbuttonPin = 8;
+const int BedbuttonPin = A0;
 const int BedLEDPin = 4;
 
-const int InternetbuttonPin = 7;
-const int InternetLEDPin = 5;
+const int FriendbuttonPin = A1;
 
-const int FriendbuttonPin = 13;
-const int CarbuttonPin = 2;
-const int SokoviabuttonPin = 1;
+const int InternetbuttonPin = A2;
+const int InternetLEDPin = 2;
+
+const int CarbuttonPin = A3;
+const int SokoviabuttonPin = A4;
 const int UltronbuttonPin = 12;
-const int FloorbuttonPin = 6;
+const int FloorbuttonPin = A5;
+
+unsigned long currentTime;
+unsigned long previousTime = 0;
+int timerLength = 1500;
+
+bool actiondone = false;
+bool otheraction = false;
 
 void setup() {
   // put your setup code here, to run once:
@@ -27,17 +36,19 @@ void setup() {
 
   pinMode(BedbuttonPin, INPUT);
   pinMode(BedLEDPin, OUTPUT);
+  myservoBed.attach(3);
 
-  myservoUltron.attach(3);
+
+  myservoUltron.attach(5);
   pinMode(FriendbuttonPin, INPUT);
 
-  myservoCar.attach(9);
+  myservoCar.attach(6);
   pinMode(CarbuttonPin, INPUT);
 
-  myservoSokovia.attach(10);
+  myservoSokovia.attach(9);
   pinMode(SokoviabuttonPin, INPUT);
 
-  myservoFire.attach(11);
+  myservoFire.attach(10);
   pinMode(FloorbuttonPin, INPUT);
 
 }
@@ -45,8 +56,24 @@ void setup() {
 void loop() {
   if (digitalRead(BedbuttonPin) == LOW){
     digitalWrite(BedLEDPin, HIGH);
+    myservoBed.write(30);
+
   } else {
     digitalWrite(BedLEDPin, LOW);
+    myservoBed.write(0);
+
+  }
+
+  if (digitalRead(FriendbuttonPin) == HIGH){
+    myservoUltron.write(180);
+    myservoFire.write(90);
+
+
+    actiondone = false;
+    otheraction = false;
+
+  } else {
+    myservoUltron.write(90);
   }
 
   if (digitalRead(InternetbuttonPin) == HIGH){
@@ -58,39 +85,54 @@ void loop() {
   }
 
   // put your main code here, to run repeatedly:
-  if (digitalRead(FriendbuttonPin) == HIGH){
-    myservoUltron.write(180);
-  } else {
-    myservoUltron.write(90);
-  }
+
 
   if (digitalRead(CarbuttonPin) == HIGH){
     myservoCar.write(180);
-    Serial.println("jebba");
 
   } else {
     myservoCar.write(0);
-    Serial.println("jeers");
 
   }
 
-  if ((analogRead(SokoviabuttonPin) == HIGH)){ // && (digitalRead(UltronbuttonPin) == HIGH)) {
-    myservoSokovia.write(-180);
-  } else {
+  if ((digitalRead(SokoviabuttonPin) == HIGH) && (actiondone == false) ) { // && (digitalRead(UltronbuttonPin) == HIGH)) {
+    
+    currentTime = millis();
+
+    delay (1200);
+
+    myservoSokovia.write(-160);
+
+    delay (1200);
+
     myservoSokovia.write(90);
+
+    actiondone = true;
+
+
+
   }
 
- // if ((digitalRead(UltronbuttonPin) == LOW) && (digitalRead(FloorbuttonPin) == LOW)){
- //   myservoSokovia.write(180);
- // } else {
- //   myservoSokovia.write(90);
-//  }
+  if ((digitalRead(UltronbuttonPin) == LOW) && (otheraction == false)) {
 
-  if (digitalRead(FloorbuttonPin) == HIGH){
+    delay (1000);
+
+    myservoSokovia.write(160);
+
+    delay (1000);
+
+    myservoSokovia.write(90);
+
+    otheraction = true;
+
+    delay (1000);
+
     myservoFire.write(180);
-  } else {
-    myservoFire.write(90);
+
   }
+
+
+
 
 }
 
