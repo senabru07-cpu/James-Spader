@@ -2,8 +2,12 @@
 //But now im free
 //Tribbly true tribbly tree, I, Ultron have no strings on me!//
 
+
+// REPOSITORY
 #include <Servo.h>
 
+
+// VARIABLE INITIALIZATION
 Servo myservoBed;
 Servo myservoUltron; 
 Servo myservoCar;
@@ -31,43 +35,55 @@ bool actiondone = false;
 bool otheraction = false;
 
 void setup() {
-  // put your setup code here, to run once:
-  Serial.begin(9600);
-
-  pinMode(BedbuttonPin, INPUT);
-  pinMode(BedLEDPin, OUTPUT);
-  myservoBed.attach(3);
+  Serial.begin(9600); // ALLOWS USE OF SERIAL MONITOR
 
 
-  myservoUltron.attach(5);
-  pinMode(FriendbuttonPin, INPUT);
+  // PART 1
+  pinMode(BedbuttonPin, INPUT); // SETS UP PIN AS AN INPUT PIN
+  pinMode(BedLEDPin, OUTPUT); // SETS UP PIN AS AN OUTPUT PIN
+  myservoBed.attach(3); // ATTACHES SERVO TO PIN 3
 
-  myservoCar.attach(6);
-  pinMode(CarbuttonPin, INPUT);
+  // PART 2
+  myservoUltron.attach(5); // ATTACHES SERVO TO PIN 5
+  pinMode(FriendbuttonPin, INPUT); // SETS UP PIN AS AN INPUT PIN
 
-  myservoSokovia.attach(9);
-  pinMode(SokoviabuttonPin, INPUT);
+  // PART 3
+  pinMode(InternetbuttonPin, INPUT); // SETS UP PIN AS AN INPUT PIN
+  pinMode(InternetLEDPin, OUTPUT); // SETS UP PIN AS AN OUTPUT PIN
 
-  myservoFire.attach(10);
-  pinMode(FloorbuttonPin, INPUT);
+  // PART 4
+  myservoCar.attach(6); // ATTACHES SERVO TO PIN 6 
+  pinMode(CarbuttonPin, INPUT); // SETS UP PIN AS AN INPUT PIN
+
+  // PART 5
+  myservoSokovia.attach(9); // ATTACHES SERVO TO PIN 9
+  pinMode(SokoviabuttonPin, INPUT); // SETS UP PIN AS AN INPUT PIN
+
+  // PART 6
+  myservoFire.attach(10); // ATTACHES SERVO TO PIN 10
+  pinMode(UltronbuttonPin, INPUT); // SETS UP PIN AS AN INPUT PIN
+  //pinMode(FloorbuttonPin, INPUT); (WAS DEPRECATED BECAUSE THE INTERACTION WAS TOO FINNICKY)
 
 }
 
 void loop() {
-  if (digitalRead(BedbuttonPin) == LOW){
+
+// IF THE BED BUTTON IS NOT PRESSED, MOVE THE SERVO AND ACTIVATE THE LED. OTHERWISE, SET SERVO TO INITIAL POSITION AND DEACTIVATE LED.
+
+  if (digitalRead(BedbuttonPin) == LOW){ 
     digitalWrite(BedLEDPin, HIGH);
     myservoBed.write(30);
 
   } else {
     digitalWrite(BedLEDPin, LOW);
     myservoBed.write(0);
-
   }
+
+// IF THE FRIEND BUTTON IS PRESSED, ACTIVATE THE SERVO. OTHERWISE, SET SERVO TO INITIAL POSITION. ADDITIONALLY, RESET PART 5/6 REQUIRED VARIABLES AND SERVO.
 
   if (digitalRead(FriendbuttonPin) == HIGH){
     myservoUltron.write(180);
     myservoFire.write(90);
-
 
     actiondone = false;
     otheraction = false;
@@ -76,29 +92,28 @@ void loop() {
     myservoUltron.write(90);
   }
 
+// IF THE INTERNET BUTTON IS PRESSED, ACTIVATE THE LED. OTHERWISE, KEEP THE LED DEACTIVATED.
+
   if (digitalRead(InternetbuttonPin) == HIGH){
     digitalWrite(InternetLEDPin, HIGH);
 
   } else {
     digitalWrite(InternetLEDPin, LOW);
-
   }
 
-  // put your main code here, to run repeatedly:
-
+// IF THE CAR BUTTON IS PRESSED, SET THE SERVO TO MAX. OTHERWISE, SET THE SERVO TO MIN.
 
   if (digitalRead(CarbuttonPin) == HIGH){
     myservoCar.write(180);
 
   } else {
     myservoCar.write(0);
-
   }
+
+// IF THE SOKOVIA BUTTON IS PRESSED AND ITS VARIABLE IS PRIMED, WAIT 1.2 SECONDS, MOVE THE CONTINUOUS SERVO FOR 1.2 SECONDS, STOP THE CONTINUOUS SERVO, AND DEACTIVATE THE VARIABLE.
 
   if ((digitalRead(SokoviabuttonPin) == HIGH) && (actiondone == false) ) { // && (digitalRead(UltronbuttonPin) == HIGH)) {
     
-    currentTime = millis();
-
     delay (1200);
 
     myservoSokovia.write(-160);
@@ -107,23 +122,23 @@ void loop() {
 
     myservoSokovia.write(90);
 
-    actiondone = true;
-
-
-
+    actiondone = true; // THIS STOPS THIS BIT FROM RUNNING ENDLESSLY
   }
 
-  if ((digitalRead(UltronbuttonPin) == LOW) && (otheraction == false)) {
+// IF THE ULTRON BUTTON IS PRESSED, WAIT FOR 1 SECOND, MOVE THE CONTINUOUS SERVO FOR 1.2 SECONDS, STOP THE CONTINUOUS SERVO, AND DEACTIVATE THE VARIABLE. WAIT 1 MORE SECOND, AND SET THE OTHER SERVO TO MAX.
+
+  if ((digitalRead(UltronbuttonPin) == HIGH) && (otheraction == false)) {
 
     delay (1000);
 
     myservoSokovia.write(160);
 
-    delay (1000);
+    delay (1200);
 
     myservoSokovia.write(90);
 
-    otheraction = true;
+    otheraction = true; // THIS STOPS THIS BIT FROM RUNNING ENDLESSLY
+
 
     delay (1000);
 
